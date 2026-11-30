@@ -1,0 +1,24 @@
+===== 1. 三种创建线程的方式 =====
+[10:14:02.698] [T3-callable           ] 方式三：实现 Callable（有返回值）
+[10:14:02.698] [T2-runnable           ] 方式二：实现 Runnable
+[10:14:02.698] [T1-extends            ] 方式一：继承 Thread（Lambda 实现 run）
+[10:14:02.700] [main                  ] 子线程返回值 = call-result
+[10:14:02.700] [main                  ] 三个子线程均已 join 完成
+
+===== 2. 线程生命周期状态观察 =====
+[10:14:02.701] [main                  ] start 之前状态 = NEW
+[10:14:02.701] [state-worker          ] RUNNABLE：正在执行
+[10:14:02.782] [main                  ] sleep 中的状态 = TIMED_WAITING
+[10:14:03.004] [state-worker          ] 执行结束
+[10:14:03.004] [main                  ] join 之后状态 = TERMINATED
+
+===== 3. interrupt 中断协作 =====
+[10:14:03.127] [main                  ] 调用 interrupt() 请求中断
+[10:14:03.127] [interrupt-worker      ] sleep 被中断，恢复中断标志后退出
+[10:14:03.127] [main                  ] 中断线程最终 isInterrupted = true
+
+===== 4. 守护线程 =====
+[10:14:03.128] [main                  ] isDaemon = true
+[10:14:03.128] [daemon-worker         ] 守护线程运行中（JVM 退出时被强制结束）
+[10:14:03.529] [daemon-worker         ] 守护线程运行中（JVM 退出时被强制结束）
+[10:14:03.630] [main                  ] 主线程结束，JVM 将退出（守护线程不会阻止退出）

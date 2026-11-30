@@ -1,0 +1,15 @@
+===== 1. 竞态条件复现（ ++ 非原子：读-改-写 ）=====
+unsafeCounter 期望=160000 实际=52871  !!! 发生丢失更新 !!!
+
+===== 2. synchronized 修复原子性 =====
+safeCounter   期望=160000 实际=160000  OK
+
+===== 3. ReentrantLock 修复原子性 =====
+lockCounter   期望=160000 实际=160000  OK
+
+===== 4. AtomicInteger (CAS) 修复原子性 =====
+atomicCounter 期望=160000 实际=160000  OK
+
+===== 5. volatile 可见性（无 volatile 时读线程可能永远看不到变化）=====
+读线程：长时间未观察到 flag（若无 volatile 可能一直如此）
+主线程：已设置 volatileFlag = true

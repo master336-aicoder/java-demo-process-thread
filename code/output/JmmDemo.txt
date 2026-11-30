@@ -1,0 +1,18 @@
+===== 场景1：volatile 可见性（happens-before）=====
+  [volatile] 连续 100 轮：读到 ready=true 后 data 恒为 42（符合 JMM 保证）
+  [普通字段] 800ms 内读到 ready=是；此现象依赖 JIT 与硬件内存模型，x86 TSO 较强常能读到，属平台相关，JMM 不作保证
+
+===== 场景2：volatile 不保证原子性（++ 仍丢失更新）=====
+  volatile++ 期望=160000 实际=50490  !!! 丢失更新：volatile 不保证复合操作原子性 !!!
+
+===== 场景3：happens-before 传递性（普通字段 chainA/chainB）=====
+  连续 200 轮：C 读到 flag2 后 chainA=42, chainB=99（hb(A写A)→A写flag1→B读flag1→B写chainB→B写flag2→C读flag2，传递成立）
+
+===== 场景4：安全发布 vs 不安全发布 =====
+  经线程启动/ join 建立的 happens-before：发布后 payload=2026（start/join 本身建立 hb，保证可见）
+
+===== 场景5：VarHandle 显式内存屏障（setRelease / getAcquire）=====
+  连续 100 轮：getAcquire 看到 published=1 后 payload 恒为 777
+
+===== 场景6：DCL 单例（volatile 防重排序）=====
+  单例 value=42，16 个线程拿到同一实例=true（volatile 禁止实例引用赋值重排序到构造之前）

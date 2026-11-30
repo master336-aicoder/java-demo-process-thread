@@ -1,0 +1,21 @@
+注: src\StructuredConcurrencyDemo.java 使用 Java SE 21 的预览功能。
+注: 有关详细信息，请使用 -Xlint:preview 重新编译。
+===== 1. ShutdownOnFailure：任一子任务失败 -> 取消其他 =====
+  [fetchOrders] 线程= 开始
+  [findUser]    线程= 开始
+  聚合结果 = user-42, 订单数=7
+  scope 已关闭，所有子线程保证已终止
+
+  --- 注入失败场景 ---
+  [findUser]    线程= 开始
+  [failingTask] 线程= 将抛异常
+  捕获异常 = ExecutionException: 远程服务不可用
+
+===== 2. ShutdownOnSuccess：任一成功 -> 取消其他（竞速）=====
+  [竞速] 任务2 线程=
+  [竞速] 任务3 线程=
+  [竞速] 任务1 线程=
+  结果 = 服务1 胜出
+
+注意: StructuredTaskScope 是预览 API，子任务默认在虚拟线程运行，
+      try-with-resources 退出时保证所有子任务完成/取消，杜绝线程泄漏。

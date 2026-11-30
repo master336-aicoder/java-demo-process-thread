@@ -1,0 +1,11 @@
+===== ThreadLocal 线程隔离 =====
+[主线程           ] thread=main ThreadLocal=main-value Inheritable=inherited-from-main
+[子线程(设置后)      ] thread=child-1 ThreadLocal=child-value Inheritable=inherited-from-main
+[主线程(子线程改后)    ] thread=main ThreadLocal=main-value Inheritable=inherited-from-main
+
+===== InheritableThreadLocal 父子传递 =====
+[子线程(继承)       ] thread=child-2 ThreadLocal=null Inheritable=inherited-from-main
+
+===== 用完必须 remove()，防止内存泄漏 =====
+remove 前 = main-value
+remove 后 = null

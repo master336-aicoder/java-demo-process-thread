@@ -1,0 +1,61 @@
+JVM: 21.0.2 | 可用处理器 = 8
+
+===== 1. 四种创建方式 =====
+  [1] startVirtualThread: VirtualThread[#28]/runnable@ForkJoinPool-1-worker-1
+  [2] ofVirtual().start(): vt-named-0
+  [3] start 前 isVirtual=true state=NEW
+  [3] builder.unstarted: vt-builder
+  [4] factory: vt-factory-0
+
+===== 2. 虚拟线程属性（对比平台线程）=====
+  虚拟线程: isVirtual=true isDaemon=true priority=5 threadGroup=VirtualThreads
+  平台线程: isVirtual=false isDaemon=false priority=5 threadGroup=main
+  setDaemon(false) on VT -> IllegalArgumentException
+  修改后虚拟线程 isDaemon=true priority=5
+
+===== 3. 载体线程复用证据：大量虚拟线程阻塞时 OS 线程数很小 =====
+  vt-1 挂载执行, java线程=, 阻塞前
+  vt-3 挂载执行, java线程=, 阻塞前
+  vt-6 挂载执行, java线程=, 阻塞前
+  vt-7 挂载执行, java线程=, 阻塞前
+  vt-8 挂载执行, java线程=, 阻塞前
+  vt-11 挂载执行, java线程=, 阻塞前
+  vt-12 挂载执行, java线程=, 阻塞前
+  vt-15 挂载执行, java线程=, 阻塞前
+  vt-0 挂载执行, java线程=, 阻塞前
+  vt-2 挂载执行, java线程=, 阻塞前
+  vt-4 挂载执行, java线程=, 阻塞前
+  vt-5 挂载执行, java线程=, 阻塞前
+  vt-9 挂载执行, java线程=, 阻塞前
+  vt-10 挂载执行, java线程=, 阻塞前
+  vt-13 挂载执行, java线程=, 阻塞前
+  vt-14 挂载执行, java线程=, 阻塞前
+  vt-16 挂载执行, java线程=, 阻塞前
+  vt-18 挂载执行, java线程=, 阻塞前
+  vt-17 挂载执行, java线程=, 阻塞前
+  vt-19 挂载执行, java线程=, 阻塞前
+  vt-1 恢复执行
+  vt-7 恢复执行
+  vt-6 恢复执行
+  vt-0 恢复执行
+  vt-3 恢复执行
+  vt-9 恢复执行
+  vt-10 恢复执行
+  vt-13 恢复执行
+  vt-11 恢复执行
+  vt-17 恢复执行
+  vt-8 恢复执行
+  vt-12 恢复执行
+  vt-15 恢复执行
+  vt-2 恢复执行
+  vt-4 恢复执行
+  vt-5 恢复执行
+  vt-14 恢复执行
+  vt-16 恢复执行
+  vt-18 恢复执行
+  vt-19 恢复执行
+  20 个虚拟线程全部完成，耗时=208ms（若用 20 个平台线程占用 20 个 OS 线程则资源更多）
+
+===== 4. ThreadLocal 在虚拟线程上正常工作 =====
+  虚拟线程内 ThreadLocal = vt-local-value
+  (主线程 ThreadLocal = null，证明线程隔离)

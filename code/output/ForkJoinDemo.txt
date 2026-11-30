@@ -1,0 +1,9 @@
+===== ForkJoinPool 分治求和 n=5000000 =====
+
+期望值         = 12500002500000
+串行求和       = 12500002500000  耗时 7 ms
+ForkJoinPool   = 12500002500000  耗时 33 ms
+并行流 sum()   = 12500002500000  耗时 35 ms
+
+正确性校验: 串行=true ForkJoin=true 并行流=true
+公共 ForkJoinPool 并行度 = 7

@@ -1,0 +1,39 @@
+===== 1. 执行流程：核心线程 -> 队列 -> 最大线程 -> 拒绝 =====
+  任务1 由 pool-1 执行，开始 sleep
+提交任务1 成功 | poolSize=1 active=1 queue=0
+提交任务2 成功 | poolSize=2 active=2 queue=0
+提交任务3 成功 | poolSize=2 active=2 queue=1
+提交任务4 成功 | poolSize=2 active=2 queue=2
+  任务2 由 pool-2 执行，开始 sleep
+提交任务5 成功 | poolSize=2 active=2 queue=3
+提交任务6 成功 | poolSize=3 active=3 queue=3
+  任务6 由 pool-3 执行，开始 sleep
+提交任务7 成功 | poolSize=4 active=4 queue=3
+  任务7 由 pool-4 执行，开始 sleep
+提交任务8 被拒绝: RejectedExecutionException
+提交任务9 被拒绝: RejectedExecutionException
+  任务3 由 pool-1 执行，开始 sleep
+  任务4 由 pool-4 执行，开始 sleep
+  任务5 由 pool-3 执行，开始 sleep
+
+===== 2. 四种拒绝策略对比 =====
+  AbortPolicy -> 抛出 RejectedExecutionException
+    [CallerRunsPolicy] 第3个任务被执行
+  CallerRunsPolicy -> 提交未抛异常（由策略决定运行/丢弃）
+  DiscardPolicy -> 提交未抛异常（由策略决定运行/丢弃）
+  DiscardOldestPolicy -> 提交未抛异常（由策略决定运行/丢弃）
+    [DiscardOldestPolicy] 第3个任务被执行
+
+===== 3. 监控指标 =====
+  getPoolSize(当前线程数)      = 2
+  getCorePoolSize(核心线程数)  = 2
+  getMaximumPoolSize(最大)     = 4
+  getActiveCount(活跃线程数)   = 2
+  getQueue().size(排队任务数)  = 3
+  getTaskCount(任务总数约)     = 5
+  getCompletedTaskCount(完成)  = 0
+
+===== 4. 优雅关闭：shutdown vs shutdownNow =====
+  调用 shutdown 后 isShutdown=true
+  任务在 shutdown 后继续执行完毕
+  awaitTermination 后 isTerminated=true

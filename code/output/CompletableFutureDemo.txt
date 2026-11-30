@@ -1,0 +1,21 @@
+===== 1. thenApply / thenAccept 链式编排 =====
+  [supply] 线程=ForkJoinPool.commonPool-worker-1
+  [thenApply] n=10
+链式结果 = 结果=20!
+
+===== 2. allOf 等待全部完成（聚合两个远程调用）=====
+  [queryUser] 线程=ForkJoinPool.commonPool-worker-1 查询用户 7
+  [queryOrders] 线程=ForkJoinPool.commonPool-worker-2 查询订单 7
+聚合结果 = user-7 拥有 21 个订单，总耗时=317ms
+
+===== 3. anyOf 取最先完成 =====
+最先返回 = 快速服务
+
+===== 4. 异常处理 exceptionally / handle =====
+异常后降级 = 降级结果: 模拟异常
+handle 结果 = handle捕获: boom
+
+===== 5. thenApply vs thenApplyAsync 线程差异 =====
+  supplyAsync 线程 = ForkJoinPool.commonPool-worker-1
+  thenApply 线程   = main（可能同一个线程）
+  thenApplyAsync 线程 = ForkJoinPool.commonPool-worker-1（提交到池）

@@ -1,0 +1,12 @@
+===== 场景A: synchronized 内阻塞（pinning 复现）=====
+  [synchronized] 虚拟线程进入 synchronized 块后 sleep（阻塞）
+Thread[#29,ForkJoinPool-1-worker-1,5,CarrierThreads]
+    PinningDemo.lambda$synchronizedBlocking$0(PinningDemo.java:18) <== monitors:1
+  [synchronized] 结束
+
+===== 场景B: ReentrantLock 内阻塞（正确做法）=====
+  [ReentrantLock] 虚拟线程加锁后 sleep（阻塞，可卸载）
+  [ReentrantLock] 结束
+
+说明: 若开启 -Djdk.tracePinnedThreads=short，场景A 会打印 
+      'Thread pinned to carrier' 栈信息，场景B 不会。
